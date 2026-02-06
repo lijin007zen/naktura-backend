@@ -5,17 +5,9 @@ const Product = require("../models/Product");
 const { verifyFirebaseToken } = require("../middleware/authMiddleware");
 const { adminOnly } = require("../middleware/adminOnly");
 
-const { storage } = require("../firebaseConfig");
+const { upload } = require("../config/cloudinary");
 
 const router = express.Router();
-
-// Configure multer for memory storage (for Firebase Cloud Functions)
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: {
-    fileSize: 5 * 1024 * 1024, // 5MB limit
-  },
-});
 
 // Public – get products
 router.get("/", async (req, res) => {
@@ -32,26 +24,9 @@ router.post("/", verifyFirebaseToken, adminOnly, upload.single("imageFile"), asy
   try {
     let imageUrl = req.body.imageUrl || "";
 
-    // If file was uploaded to memory, upload to Firebase Storage
+    // If file was uploaded via Cloudinary middleware, the path is in req.file.path
     if (req.file) {
-      const bucket = storage.bucket();
-      // Note: If storageBucket is set in firebaseConfig, bucket() uses it. 
-      // Ideally, ensure uniqueness with timestamp
-      const filename = `products/${Date.now()}_${req.file.originalname}`;
-      const file = bucket.file(filename);
-
-      await file.save(req.file.buffer, {
-        metadata: {
-          contentType: req.file.mimetype,
-        },
-      });
-
-      // Make the file public
-      await file.makePublic();
-
-      // Construct the public URL
-      // Use the Google Storage public URL format
-      imageUrl = `https://storage.googleapis.com/${bucket.name}/${filename}`;
+      imageUrl = req.file.path; // Cloudinary URL
     }
 
     const ingredients = req.body.ingredients ? JSON.parse(req.body.ingredients) : [];
