@@ -10,6 +10,7 @@ const orderRoutes = require("./routes/orders");
 const reviewRoutes = require("./routes/reviews");
 const adminRoutes = require("./routes/admin");
 const userRoutes = require("./routes/users");
+const uploadRoutes = require("./routes/uploadRoutes");
 
 const app = express();
 
@@ -60,6 +61,8 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/reviews", reviewRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api", uploadRoutes);
+
 
 // Health check endpoint
 app.get("/health", (req, res) => {
